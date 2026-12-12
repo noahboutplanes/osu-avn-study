@@ -321,7 +321,7 @@ body:not(.at-home, .air) .why { display: none; }
 
 @media (max-width: 60rem) {
   .intro, .homegrid, .rules { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
-  .signs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .signs { grid-template-columns: minmax(0, 1fr); }
   .stage { grid-template-columns: minmax(0, 1fr) 14rem; gap: var(--space-lg); }
   .mv { grid-template-columns: 13rem minmax(0, 1fr); gap: var(--space-lg); }
   .board--checks { --cols: minmax(0, 1fr) 9rem 6rem 8rem; }
@@ -478,3 +478,22 @@ ol.steps li.hid::before { border-color: var(--color-edge); }
     .top nav { order: 2; }
   .mlist button { border-width: var(--rule-hair); }
 }
+
+/* Rare Air badge: a small pixel-sky porthole on the home page, styled like the game, kept apart from the course cards */
+.side { display: grid; gap: var(--space-2xl, 3rem); }
+.ra-badge { justify-self: end; position: relative; display: grid; place-items: center; width: 76px; height: 76px; border: 3px solid #0f1b33; border-radius: 50%; overflow: hidden; box-shadow: 0 3px 0 #08111f; text-decoration: none; transition: transform 120ms steps(2); }
+.ra-badge:hover { transform: translateY(-2px); }
+.ra-badge:active { transform: translateY(1px); }
+.ra-badge:focus-visible { outline: 3px solid #6fd6ff; outline-offset: 3px; }
+.ra-sky { position: absolute; inset: 0; background: linear-gradient(to bottom, #4797df, #79c2ec 55%, #cbeaf8); }
+.ra-sky svg { position: absolute; display: block; image-rendering: pixelated; }
+.ra-sun { top: 9px; right: 13px; width: 14px; height: 14px; animation: ra-glow 2.4s steps(2) infinite alternate; }
+.ra-clouds { top: 2px; left: 0; width: 200%; height: 64px; animation: ra-drift 14s linear infinite; }
+.ra-plane { top: 44px; left: 100%; width: 18px; height: 8px; animation: ra-fly 9s steps(36) infinite; }
+.ra-ground { bottom: 0; left: 0; width: 100%; height: 8px; }
+.ra-word { position: relative; font-family: "Silkscreen", ui-monospace, monospace; font-size: 11px; line-height: 1; letter-spacing: 0.06em; text-align: center; text-transform: uppercase; color: #fff; text-shadow: 1px 1px 0 #0f1b33, -1px 0 0 #0f1b33, 0 -1px 0 #0f1b33, 1px 0 0 #0f1b33, 0 1px 0 #0f1b33; }
+@keyframes ra-drift { to { transform: translateX(-50%); } }
+@keyframes ra-fly { 0% { transform: translateX(0); } 70%, 100% { transform: translateX(-120px); } }
+@keyframes ra-glow { to { filter: brightness(1.12); } }
+@media (prefers-reduced-motion: reduce) { .ra-clouds, .ra-sun { animation: none; } .ra-plane { display: none; } }
+@media (max-width: 60rem) { .side { gap: var(--space-lg); } }
