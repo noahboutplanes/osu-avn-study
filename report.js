@@ -1,4 +1,4 @@
-// "Report an issue" for the study deck and Rare Air. Reports go to the site owner's Google Form,
+// "Report an issue" for the study hub and Rare Air. Reports go to the site owner's Google Form,
 // set in data/site.js (report.form) with the site editor. No account is needed to send one.
 // The form link is a Google Forms "pre-filled link" where the first answer was typed as ITEM and the second as NOTE.
 (() => {

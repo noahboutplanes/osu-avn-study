@@ -1,4 +1,4 @@
-# OSU Flight Study Deck
+# OSU Aviation Study Hub
 
 A study site for OSU Flight Education courses. It's plain HTML and CSS plus an `img/` folder, so it runs on GitHub Pages with no build step.
 
@@ -18,10 +18,10 @@ This is a study aid only. Your instructor, the current OSU documents, current ch
 
 ## Editing the look
 
-The study deck and the editor follow an Ohio State-inspired look: scarlet (#BA0C2F) and gray, serif headings (Source Serif 4) and a clean sans for body text (Source Sans 3). This is an unofficial student site, so it uses no OSU logos, Block O or wordmarks.
+The study hub and the editor follow an Ohio State-inspired look: scarlet (#BA0C2F) and gray, serif headings (Source Serif 4) and a clean sans for body text (Source Sans 3). This is an unofficial student site, so it uses no OSU logos, Block O or wordmarks.
 
 - `tokens.css`: colours, type and spacing. The site is dark only.
-- `base.css`: shared defaults. `app.css`: the study deck. `edit/editor.css`: the editor.
+- `base.css`: shared defaults. `app.css`: the study hub. `edit/editor.css`: the editor.
 - **Rare Air keeps its own pixel look.** It loads `rare-air-base.css` (a frozen copy of the older deck styles) plus `rare-air.css`, so changes to the files above don't touch it.
 
 ## Editing content

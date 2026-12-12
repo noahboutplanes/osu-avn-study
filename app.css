@@ -1,4 +1,4 @@
-/* OSU Flight Study Deck: scarlet and gray, after the osu.edu look (Dec 2026). Serif display headings (Source Serif 4), clean sans body (Source Sans 3), sharp minimal chrome, dark only.
+/* OSU Aviation Study Hub: scarlet and gray, after the osu.edu look (Dec 2026). Serif display headings (Source Serif 4), clean sans body (Source Sans 3), sharp minimal chrome, dark only.
  * Colours live in tokens.css. Rare Air does not use this file: it has its own frozen copy in rare-air-base.css.
  * Unofficial: no OSU logos, Block O or wordmarks. */
 @import url("./tokens.css");

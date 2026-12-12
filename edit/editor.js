@@ -1,4 +1,4 @@
-// Site editor for the OSU Flight Study Deck. No build step, no server: it reads the content files,
+// Site editor for the OSU Aviation Study Hub. No build step, no server: it reads the content files,
 // lets you edit them with forms, and publishes by committing to GitHub with a token stored only in this browser.
 (() => {
 "use strict";
