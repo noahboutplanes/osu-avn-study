@@ -21,9 +21,7 @@ main a:not([class]):hover { color: var(--color-accent); }
 .top { position: sticky; top: 0; z-index: var(--z-sticky-nav); background: var(--color-plate); color: var(--color-plate-ink); --color-focus: var(--color-accent-2); }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-lg); max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
 .logo { display: inline-flex; align-items: center; gap: var(--space-sm); min-height: 64px; margin-right: auto; color: var(--color-plate-ink); font-size: var(--text-lg); font-weight: 800; letter-spacing: var(--tracking-display); text-decoration: none; white-space: nowrap; }
-.logo svg { flex: none; }
-.logo .ring { stroke: var(--color-plate-ink); }
-.logo .core { stroke: var(--tier-4); }
+.logo img { flex: none; display: block; width: 34px; height: 34px; object-fit: contain; }
 .top nav { display: flex; gap: var(--space-lg); }
 .top nav a { display: inline-flex; align-items: center; min-height: 64px; border-block: var(--rule-bar) solid transparent; color: var(--color-plate-muted); font-size: var(--text-sm); font-weight: 500; text-decoration: none; white-space: nowrap; transition: color var(--dur-micro) steps(1); }
 .top nav a:hover { color: var(--color-plate-ink); }
@@ -437,8 +435,6 @@ main a:not([class]):hover { color: var(--color-ink); text-decoration-thickness: 
 /* top bar: page-coloured, a scarlet stripe on top and a hairline under it, like osu.edu */
 .top { background: var(--color-paper-3); color: var(--color-ink); border-top: 4px solid var(--color-accent); border-bottom: var(--rule-hair) solid var(--color-rule); --color-focus: var(--color-mark); }
 .logo { color: var(--color-ink); font-family: var(--font-display); font-weight: 700; font-size: var(--text-xl); letter-spacing: var(--tracking-display); }
-.logo .ring { stroke: var(--color-accent); }
-.logo .core { stroke: var(--color-muted); }
 .top nav a { color: var(--color-ink-2); font-size: var(--text-sm); font-weight: 600; border-block-width: 3px; }
 .top nav a:hover { color: var(--color-ink); }
 .top nav a:active { color: var(--color-accent); }
