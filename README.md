@@ -5,6 +5,7 @@ A study site for OSU Flight Education courses. It's plain HTML and CSS plus an `
 **How it works:** open the site, pick your course, then pick what you're studying for (a block test, progress check or stage check). Everything opens straight into practice. Courses are listed by code and short name (2101 Private Stage I, 2102 Private Stage II, 2501 Commercial Stage I, 3101 Instrument Rating, 4101 Commercial Stage II, 4102 Commercial Stage III, 4301 Commercial Multi-Engine) and all of those are ready. The CFI courses (5101, 5200, 5201) show "In progress".
 
 - **Flashcards**: spaced repetition with Leitner boxes. Cards come back after 0, 1, 3, 7, 14 and 30 days. Keys: Space shows the answer, 1/2/3 rate it.
+- **Drills** (2501 for now): hands-on practice for anything that's a list, a number or a picture. Drag V-speeds onto a C172S airspeed indicator, drag cloud clearances onto a diagram, fill in tables (V-speeds, VFR minimums, medicals, winds aloft), match terms, sort items into groups and tap procedure steps into order. Everything drags with a mouse or finger, or works by tapping a chip and then where it goes.
 - **Quiz**: mixed multiple-choice, fill-in-the-blank and free-response questions. Free responses are scored against a checklist of key points.
 - **Maneuvers**: chair-fly each procedure one step at a time, with its speeds and the ACS tolerances for that course (Private, Instrument or Commercial).
 - **What's tested**: what each progress check, block test and stage check evaluates.
@@ -37,6 +38,8 @@ Where the content lives (plain JSON after the first line ending in `=`, so you c
 - `courses/<id>.js`: one file per course (`events`, `targets`, `cards`, `quiz`, `man`). 2501's maneuvers are shared: other courses borrow them by name with `useMan`, and `manPatch` changes fields such as Commercial ACS tolerances.
 - `data/practice-area.js`: maps, landmarks, waypoints, airports, frequencies, rules and the decision drill.
 - `data/rare-air.js`: Rare Air packs, prompts and answers.
+
+Drills live in the course file's `drills` list (the editor doesn't have forms for them yet, so edit them on GitHub). Each has an `id` (keeps the best score), `t` (type), `n` (title), `p` (instructions), `g` (group in the list), `d` (decks: the drill shows for any target that includes one of them) and `r` (source). Types: `grid` (fill-in table: `cols`, `rows` of `[label, hint, answer...]`, answers as `"a|b"`, a leading `=` shows the cell as given), `match` (`pairs` of `[chip, description]`, optional `extra` decoys), `sort` (`bins`, `items` of `[label, bin index]`), `order` (`items` in the right order), `asi` (airspeed indicator: `arcs`, `marks` of `{v, at, l}`, `mode: "type"` to type the speeds) and `cloud` (cloud-clearance diagram: `slots` of `[above|below|side|vis, answer]`). Typed answers ignore units and capitals; numbers must match exactly, words just need the key word.
 
 Flashcard progress is matched by position, so add new cards at the end. Deleting a card leaves `null` in its slot (the editor does this for you).
 

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Silkscreen:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=20261212c">
+<link rel="stylesheet" href="app.css?v=20261215d">
 </head>
 <body>
 <header class="top"><div class="bar">
@@ -41,7 +41,7 @@
 <nav class="crumb" aria-label="Breadcrumb"><a href="#home">Courses</a> <span aria-hidden="true">/</span> <a href="#course-2501" id="tcrs">2501</a> <span aria-hidden="true">/</span> <span id="tname"></span></nav>
 <h1 id="ttitle"></h1>
 <p class="ref" id="tsub"></p>
-<div class="tabs cells" role="group" aria-label="Study mode" id="stabs"><button type="button" data-t="cards">Flashcards</button><button type="button" data-t="quiz">Quiz</button><button type="button" data-t="maneuvers">Maneuvers</button><button type="button" data-t="checks">What’s tested</button></div>
+<div class="tabs cells" role="group" aria-label="Study mode" id="stabs"><button type="button" data-t="cards">Flashcards</button><button type="button" data-t="drills">Drills</button><button type="button" data-t="quiz">Quiz</button><button type="button" data-t="maneuvers">Maneuvers</button><button type="button" data-t="checks">What’s tested</button></div>
 
 <div class="pane" id="p-cards">
 <div class="chips" role="group" aria-label="Topic" id="decks"></div>
@@ -54,6 +54,12 @@
 <button type="button" class="btn" id="resetDeck">Reset these cards</button>
 </aside>
 </div>
+</div>
+
+<div class="pane" id="p-drills">
+<p class="ref">Hands-on practice for lists, numbers and diagrams: drag V-speeds onto the airspeed indicator, fill in tables, match, sort and put steps in order. Drag or tap a chip, then tap where it goes.</p>
+<div class="dsel"><select id="dsel" aria-label="Pick a drill"></select></div>
+<div class="mv"><div class="mlist" id="dlist"></div><div id="dbox"></div></div>
 </div>
 
 <div class="pane" id="p-quiz">
@@ -115,6 +121,7 @@
 
 <script>window.CV="?v="+Math.floor(Date.now()/6e4);["data/site.js","data/courses.js","data/practice-area.js"].forEach(f=>document.write('<script src="'+f+CV+'"><\/script>'))</script>
 <script src="report.js"></script>
+<script src="drills.js?v=20261215"></script>
 <script>(window.COURSE_LIST||[]).forEach(c=>{if(c.content)document.write('<script src="courses/'+c.id+'.js'+CV+'"><\/script>')})</script>
 <script>
 {
@@ -128,7 +135,8 @@ for(const id in SRC){const x=SRC[id];
  const decks=[...new Set(cards.map(c=>c.d))];
  const man=[...MAN.filter(m=>(x.useMan||[]).includes(m.n)).map(m=>x.manPatch&&x.manPatch[m.n]?{...m,...x.manPatch[m.n]}:m),...(x.man||[])];
  const targets=x.targets.map(t=>({...t,d:t.d==="ALL"?decks:t.d}));
- DATA[id]={...x,cards,man,targets}}
+ const drills=(x.drills||[]).map((r,i)=>({...r,id:r.id||pre.replace(/c$/,"d")+i,dd:[].concat(r.d)}));
+ DATA[id]={...x,cards,man,targets,drills}}
 for(const id in DATA)DATA[id].targets.forEach(t=>{t.c=id;t.gid=id==="2501"?t.id:id+"-"+t.id});
 COURSES.forEach(c=>c.ready=!!DATA[c.id]);
 const ALLT=Object.values(DATA).flatMap(k=>k.targets);
@@ -147,13 +155,14 @@ const box=c=>(S[c.id]||{b:0}).b;
 const due=c=>!S[c.id]||S[c.id].n<=now();
 let K=DATA["2501"],T=TARGETS[0],tab="cards",deck="All",cur=null,shown=false;
 const tCards=t=>DATA[t.c].cards.filter(c=>t.d.includes(c.d));
+const tDrills=t=>DATA[t.c].drills.filter(r=>r.dd.some(d=>t.d.includes(d)));
 const tMan=t=>{const M=DATA[t.c].man;return t.m==="all"?M:M.filter(m=>t.m.includes(m.n))};
 
 function chips(el,list,val,fn){el.innerHTML=list.map(d=>`<button type="button" class="chip${d===val?" on":""}" aria-pressed="${d===val}" data-d="${esc(d)}">${esc(d)}</button>`).join("");el.onclick=e=>{const b=e.target.closest(".chip");if(b)fn(b.dataset.d)}}
 
 // home
 function drawHome(){
- $("#courses").innerHTML=COURSES.map(c=>{const k=DATA[c.id];const r=`<span class="no">${c.id}</span><span><b>${esc(c.n)}</b><span class="sub">${esc(c.t)}${k?`. ${k.cards.length} cards, ${k.quiz.length} questions${k.man.length?`, ${k.man.length} maneuvers`:""}`:""}</span></span><span class="state">${c.ready?"Ready":"In progress"}</span>`;
+ $("#courses").innerHTML=COURSES.map(c=>{const k=DATA[c.id];const r=`<span class="no">${c.id}</span><span><b>${esc(c.n)}</b><span class="sub">${esc(c.t)}${k?`. ${k.cards.length} cards${k.drills.length?`, ${k.drills.length} drills`:""}, ${k.quiz.length} questions${k.man.length?`, ${k.man.length} maneuvers`:""}`:""}</span></span><span class="state">${c.ready?"Ready":"In progress"}</span>`;
   return c.ready?`<a class="brow ready" href="#course-${c.id}">${r}</a>`:`<div class="brow off">${r}</div>`}).join("");
  const l=ALLT.find(t=>t.gid===getLast());
  $("#contbox").innerHTML=l?`<div class="cont"><h2>Pick up where you left off</h2><p>${esc(l.c+" "+l.n)}</p><p>${tCards(l).filter(due).length} cards due</p><a class="btn pri" href="#study-${l.gid}">Continue</a></div>`:`<div class="cont"><h2>New here?</h2><p>Pick your course on the board, then the check you’re facing.</p><a class="btn pri" href="#course-2101">Start with 2101</a></div>`}
@@ -170,11 +179,13 @@ function openStudy(id){T=ALLT.find(t=>t.gid===id)||TARGETS[0];K=DATA[T.c];setLas
  $("#tname").textContent=T.n;$("#ttitle").textContent=T.c+" "+T.n;
  const ev=T.ev>=0?K.events[T.ev]:null;$("#tsub").textContent=ev?ev[2]+". Standard: "+ev[3]+".":"Every card, question and maneuver in the course.";
  document.querySelector('#stabs [data-t="maneuvers"]').style.display=tMan(T).length?"":"none";
- if(tab==="maneuvers"&&!tMan(T).length)tab="cards";
- mi=0;rev=0;Q=[];showTab()}
+ document.querySelector('#stabs [data-t="drills"]').style.display=tDrills(T).length?"":"none";
+ if(tab==="maneuvers"&&!tMan(T).length)tab="cards";if(tab==="drills"&&!tDrills(T).length)tab="cards";
+ mi=0;rev=0;di2=0;Q=[];showTab()}
 function showTab(){document.querySelectorAll("#stabs button").forEach(b=>{b.classList.toggle("on",b.dataset.t===tab);b.setAttribute("aria-pressed",b.dataset.t===tab)});
- ["cards","quiz","maneuvers","checks"].forEach(p=>$("#p-"+p).style.display=p===tab?"":"none");
+ ["cards","drills","quiz","maneuvers","checks"].forEach(p=>$("#p-"+p).style.display=p===tab?"":"none");
  if(tab==="cards"){chips($("#decks"),["All",...T.d],deck,d=>{deck=d;showTab()});next();drawCard()}
+ if(tab==="drills")drawD();
  if(tab==="quiz")newQuiz();
  if(tab==="maneuvers")drawM();
  if(tab==="checks")$("#ctab").innerHTML=K.events.map((r,i)=>`<tr${i===T.ev?' class="cur"':""}>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}
@@ -218,6 +229,17 @@ function drawQ(){const b=$("#quizbox");
  if(q.t==="frq")$("#frb").onclick=()=>{if(ans)return;ans=true;$("#fbk").innerHTML=`<div class="fb"><b>Tick what your answer covered:</b><div class="kp">${q.k.map((k,i)=>`<label><input type="checkbox" id="k${i}">${esc(k)}</label>`).join("")}</div><p class="ref">${esc(q.e)}</p><button class="btn pri" id="frd">Score it</button></div>`;
   $("#frd").onclick=()=>{const n=q.k.filter((_,i)=>$("#k"+i).checked).length;const ok=n>=Math.ceil(q.k.length*.75);if(ok)score++;fb(ok,`${n} of ${q.k.length} key points. ${ok?"Counts as correct.":"Needs 3 of 4 to count."}`)}}}
 function fb(ok,txt){$("#fbk").innerHTML=`<div class="fb ${ok?"ok":"no"}"><b>${ok?"Correct.":"Not quite."}</b> ${esc(txt)}</div><div class="row"><button class="btn pri" id="nq">Next<kbd>Enter</kbd></button></div>`;$("#nq").onclick=()=>{qi++;drawQ()};$("#nq").focus()}
+
+// drills (drills.js)
+let di2=0;
+function drawD(){const L=tDrills(T);if(!L.length)return;if(di2>=L.length)di2=0;const groups=[...new Set(L.map(r=>r.g||r.dd[0]))];
+ const tick=r=>{const b=Drills.best(r.id);return b==null?`<span class="dk">${Drills.kindName(r)}</span>`:`<span class="dk${b===100?" done":""}">${b===100?"✓ 100%":b+"%"}</span>`};
+ $("#dlist").innerHTML=groups.map(g=>`<div class="grp">${esc(g)}</div>`+L.map((r,i)=>(r.g||r.dd[0])===g?`<button data-i="${i}" class="${i===di2?"on":""}">${tick(r)}${esc(r.n)}</button>`:"").join("")).join("");
+ $("#dsel").innerHTML=groups.map(g=>`<optgroup label="${esc(g)}">`+L.map((r,i)=>(r.g||r.dd[0])===g?`<option value="${i}"${i===di2?" selected":""}>${esc(r.n)}${Drills.best(r.id)!=null?" ("+Drills.best(r.id)+"%)":""}</option>`:"").join("")+"</optgroup>").join("");
+ const r=L[di2];Drills.render($("#dbox"),r,reportBtn());
+ $("#dbox").onclick=e=>{if(e.target.closest("[data-report]"))reportIssue(`Course ${T.c} · drill "${r.n}"`,JSON.stringify(r).slice(0,1500));if(e.target.closest('[data-a="check"]'))setTimeout(()=>{const b=$('#dlist button.on .dk');if(b){const v=Drills.best(r.id);b.className="dk"+(v===100?" done":"");b.textContent=v===100?"✓ 100%":v+"%"}},0)}}
+$("#dlist").onclick=e=>{const b=e.target.closest("button[data-i]");if(b){di2=+b.dataset.i;drawD();if(matchMedia("(max-width: 60rem)").matches)$("#dbox").scrollIntoView({block:"start"})}};
+$("#dsel").onchange=e=>{di2=+e.target.value;drawD()};
 
 // maneuvers
 let mi=0,rev=0;
