@@ -14,7 +14,7 @@
 ["FL-14 Progress Check","End of Block 2","Dual XC plus normal/crosswind, short-field, soft-field, partial or no-flap landings","Private ACS","Maneuvers: Takeoffs, Landings"],
 ["Block Test 3","Before FL-21","Spins, ground effect, load factor, wake turbulence, ground handling, leaning, service ceiling, vacuum, instruments, E6-B, performance, Part 23/61/91, altimetry","80%","Flashcards: Block 3"],
 ["FL-21 Progress Check","End of Block 3","Stage check rehearsal: XC, diversion, steep turns, slow flight, power-on, power-off and accelerated stalls, emergency descent, engine failure, two malfunctions, all landings, go-around, instruments","Private ACS","Maneuvers: all"],
-["FL-22 Stage Check","End of course","Oral: 2 knowledge and 2 risk items from each Private ACS task plus OSU ground items. Flight: sample of Private ACS tasks","Oral 80%; flight to ACS","Target: Stage Check 1 oral, then Everything"]
+["FL-22 Stage Check","End of course","Oral: 2 knowledge and 2 risk items from each Private ACS task plus OSU ground items. Flight: sample of Private ACS tasks","Oral 80%; flight to ACS","Target: FL-22 Stage Check (start with its oral prep)"]
 ],
 "targets":[
 {"id":"bt1","n":"Block Test 1","k":"Block test","ev":0,"d":["Speeds","Aircraft","Regs","Airspace","Weather","Aero"],"m":[]},
@@ -23,7 +23,7 @@
 {"id":"fl14","n":"FL-14 Progress Check","k":"Prog check · XC and landings","ev":3,"d":["OSU","Speeds","Weather"],"m":["Normal takeoff","Short-field takeoff","Soft-field takeoff","Crosswind takeoff","Normal landing","Short-field landing","Soft-field landing","No-flap landing","Crosswind landing","Go-around","180° power-off"]},
 {"id":"bt3","n":"Block Test 3","k":"Block test","ev":4,"d":["Block 3","Aero","Aircraft"],"m":[]},
 {"id":"fl21","n":"FL-21 Progress Check","k":"Prog check · stage check rehearsal","ev":5,"d":["Speeds","OSU","Aircraft","Aero"],"m":"all"},
-{"id":"sc1","n":"Stage Check 1 oral","k":"Stage check oral · scenario XC to KPIT","ev":6,"d":["SC1 Planning","SC1 Weather","SC1 Airworthiness","SC1 Airspace","SC1 Speeds","SC1 Aeromed"],"m":["Oral: XC risk brief (PAVE)","Oral: preflight action (NWKRAFT)","Oral: weather briefing","Oral: documents (SPARROW)","Oral: inspections (AAVIATE)","Oral: inop equipment","Oral: aeromedical"]},
+{"id":"sc1","of":"fl22","on":"Oral prep only","mu":"oral walk-throughs","n":"FL-22 Stage Check: oral prep","k":"Stage check oral · scenario XC to KPIT","ev":6,"d":["SC1 Planning","SC1 Weather","SC1 Airworthiness","SC1 Airspace","SC1 Speeds","SC1 Aeromed"],"m":["Oral: XC risk brief (PAVE)","Oral: preflight action (NWKRAFT)","Oral: weather briefing","Oral: documents (SPARROW)","Oral: inspections (AAVIATE)","Oral: inop equipment","Oral: aeromedical"]},
 {"id":"fl22","n":"FL-22 Stage Check","k":"Stage check · oral and flight","ev":6,"d":"ALL","m":"all"},
 {"id":"all","n":"Everything in 2501","k":"All cards, questions and maneuvers","ev":-1,"d":"ALL","m":"all"}
 ],

@@ -153,6 +153,8 @@ function views() {
         { k: "n", label: "Name", type: "text" }, { k: "k", label: "Kind (small line under the name)", type: "text" },
         { k: "id", label: "Link id", type: "text", help: "Part of the page address. Changing it breaks old bookmarks." },
         { k: "ev", label: "Check event", type: "select", opts: () => [[-1, "None"], ...course(c.id).events.map((e, i) => [i, e[0]])] },
+        { k: "of", label: "Show as an option inside", type: "select", help: "Pick a check to list this as a smaller option inside that check's row, e.g. oral prep for a stage check.", opts: t => [[undefined, "Its own row"], ...course(c.id).targets.filter(x => x !== t && !x.of && x.id !== "all").map(x => [x.id, x.n])] },
+        { k: "on", label: "Option label (when shown inside a check)", type: "text", help: "e.g. Oral prep only" },
         { k: "d", label: "Flashcard decks (quiz questions follow the same decks)", type: "checks", all: "ALL", allLabel: "All decks", opts: () => decksOf(course(c.id)) },
         { k: "m", label: "Maneuvers", type: "checks", all: "all", allLabel: "All maneuvers", opts: () => manNamesOf(c.id) }
       ] });

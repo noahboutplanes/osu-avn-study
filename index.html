@@ -171,7 +171,17 @@ function drawCourse(id){const c=COURSES.find(x=>x.id===id)||COURSES[2];
  $("#cname").textContent=c.id+" "+c.n;$("#ctitle").textContent=c.id+" "+c.n;
  if(!c.ready){$("#csub").textContent="";$("#targets").innerHTML=`<div class="card empty"><h2>In progress</h2><p>This course is being built. 2101 through 4301 and the practice area guide are ready now.</p><div class="row"><a class="btn pri" href="#home">All courses</a><a class="btn" href="#practice-area">Practice area</a></div></div>`;return}
  K=DATA[c.id];$("#csub").textContent=c.t+". "+K.sub+" Pick the event you're preparing for.";
- $("#targets").innerHTML='<div class="board board--checks"><div class="bhead" aria-hidden="true"><span>Check</span><span>When</span><span>Cards due</span><span>Maneuvers</span></div>'+K.targets.map(t=>`<a class="brow" href="#study-${t.gid}"><span class="name"><b>${esc(t.n)}</b><span class="sub">${esc(t.k.replace(" · ",", "))}</span></span><span class="meta when">${t.ev>=0?esc(K.events[t.ev][1]):""}</span><span class="fig">${tCards(t).filter(due).length}<span class="unit"> cards due</span></span><span class="meta man">${tMan(t).length?`<strong>${tMan(t).length}</strong><span class="unit"> maneuvers</span>`:"ground only"}</span></a>`).join("")+"</div>"}
+ // Targets with "of" show as an option inside their parent row. The whole-course target
+ // only gets its own row when no check already covers every card and maneuver.
+ const same=(a,b)=>tCards(a).length===tCards(b).length&&tMan(a).length===tMan(b).length;
+ const all=K.targets.find(t=>t.id==="all"),cover=all&&K.targets.findLast(t=>t!==all&&!t.of&&same(t,all));
+ const subs=t=>K.targets.filter(o=>o.of===t.id);
+ const nMan=t=>tMan(t).length?`<strong>${tMan(t).length}</strong><span class="unit"> maneuvers</span>`:"ground only";
+ const row=t=>{const o=subs(t),sub=esc(t.k.replace(" · ",", "))+(t===cover?", covers all of "+c.id:"");
+  const opts=o.map(x=>`<a class="subopt" href="#study-${x.gid}"><b>${esc(x.on||x.n)}</b> ${tCards(x).filter(due).length} due${tMan(x).length?`, ${tMan(x).length} ${x.mu||"maneuvers"}`:""}</a>`).join("");
+  return `<div class="brow${o.length?" has-opt":""}"><span class="name"><a class="stretch" href="#study-${t.gid}"><b>${esc(t.n)}</b><span class="sub">${sub}</span></a>${opts?`<span class="subopts">${opts}</span>`:""}</span><span class="meta when">${t.ev>=0?esc(K.events[t.ev][1]):""}</span><span class="fig">${tCards(t).filter(due).length}<span class="unit"> cards due</span></span><span class="meta man">${nMan(t)}</span></div>`};
+ const rows=K.targets.filter(t=>!t.of&&!(t===all&&cover));
+ $("#targets").innerHTML='<div class="board board--checks"><div class="bhead" aria-hidden="true"><span>Check</span><span>When</span><span>Cards due</span><span>Maneuvers</span></div>'+rows.map(row).join("")+"</div>"}
 
 // study
 function openStudy(id){T=ALLT.find(t=>t.gid===id)||TARGETS[0];K=DATA[T.c];setLast(T.gid);deck="All";
