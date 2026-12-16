@@ -41,7 +41,8 @@
 <nav class="crumb" aria-label="Breadcrumb"><a href="#home">Courses</a> <span aria-hidden="true">/</span> <a href="#course-2501" id="tcrs">2501</a> <span aria-hidden="true">/</span> <span id="tname"></span></nav>
 <h1 id="ttitle"></h1>
 <p class="ref" id="tsub"></p>
-<div class="tabs cells" role="group" aria-label="Study mode" id="stabs"><button type="button" data-t="cards">Flashcards</button><button type="button" data-t="drills">Drills</button><button type="button" data-t="quiz">Quiz</button><button type="button" data-t="maneuvers">Maneuvers</button><button type="button" data-t="checks">What’s tested</button></div>
+<div class="tswitch" id="tswitch" role="group" aria-label="Which version of this check"></div>
+<div class="tabs cells" role="group" aria-label="Study mode" id="stabs"><button type="button" data-t="drills">Drills</button><button type="button" data-t="cards">Flashcards</button><button type="button" data-t="quiz">Quiz</button><button type="button" data-t="maneuvers">Maneuvers</button><button type="button" data-t="checks">What’s tested</button></div>
 
 <div class="pane" id="p-cards">
 <div class="chips" role="group" aria-label="Topic" id="decks"></div>
@@ -153,7 +154,7 @@ const DAY=864e5,GAP=[0,1,3,7,14,30];
 const now=()=>Date.now();
 const box=c=>(S[c.id]||{b:0}).b;
 const due=c=>!S[c.id]||S[c.id].n<=now();
-let K=DATA["2501"],T=TARGETS[0],tab="cards",deck="All",cur=null,shown=false;
+let K=DATA["2501"],T=TARGETS[0],tab="drills",deck="All",cur=null,shown=false;
 const tCards=t=>DATA[t.c].cards.filter(c=>t.d.includes(c.d));
 const tDrills=t=>DATA[t.c].drills.filter(r=>r.dd.some(d=>t.d.includes(d)));
 const tMan=t=>{const M=DATA[t.c].man;return t.m==="all"?M:M.filter(m=>t.m.includes(m.n))};
@@ -187,7 +188,11 @@ function drawCourse(id){const c=COURSES.find(x=>x.id===id)||COURSES[2];
 function openStudy(id){T=ALLT.find(t=>t.gid===id)||TARGETS[0];K=DATA[T.c];setLast(T.gid);deck="All";
  const C=COURSES.find(x=>x.id===T.c);$("#tcrs").textContent=C.id+" "+C.n;$("#tcrs").href="#course-"+C.id;$("#mnote").textContent=K.mnote;$("#knote").textContent=K.knote;
  $("#tname").textContent=T.n;$("#ttitle").textContent=T.c+" "+T.n;
- const ev=T.ev>=0?K.events[T.ev]:null;$("#tsub").textContent=ev?ev[2]+". Standard: "+ev[3]+".":"Every card, question and maneuver in the course.";
+ const ev=T.ev>=0?K.events[T.ev]:null;$("#tsub").textContent=T.x||(ev?ev[2]+". Standard: "+ev[3]+".":"Every card, question and maneuver in the course.");
+ // A check with an option target (e.g. oral prep) gets a switch so the two pages are clearly different.
+ const par=T.of?K.targets.find(t=>t.id===T.of):T,fam=par?[par,...K.targets.filter(t=>t.of===par.id)]:[T];
+ $("#tswitch").innerHTML=fam.length>1?fam.map(t=>`<a class="chip${t===T?" on":""}" href="#study-${t.gid}"${t===T?' aria-current="page"':""}>${esc(t===par?"Full check":t.on||t.n)} <span class="n">${tCards(t).length} cards</span></a>`).join(""):"";
+ const mb=document.querySelector('#stabs [data-t="maneuvers"]');mb.textContent=T.mu?T.mu[0].toUpperCase()+T.mu.slice(1):"Maneuvers";
  document.querySelector('#stabs [data-t="maneuvers"]').style.display=tMan(T).length?"":"none";
  document.querySelector('#stabs [data-t="drills"]').style.display=tDrills(T).length?"":"none";
  if(tab==="maneuvers"&&!tMan(T).length)tab="cards";if(tab==="drills"&&!tDrills(T).length)tab="cards";

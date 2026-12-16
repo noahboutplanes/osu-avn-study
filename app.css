@@ -600,3 +600,9 @@ ol.steps li.hid::before { border-color: var(--color-edge); }
   .bins { grid-template-columns: minmax(0, 1fr); }
   .bin { min-height: 80px; }
 }
+
+/* Full check / oral prep switch on the study page */
+.tswitch { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-lg); margin-top: var(--space-sm); }
+.tswitch:empty { display: none; }
+.tswitch .chip { display: inline-flex; align-items: center; gap: .4em; text-decoration: none; }
+.tswitch .chip .n { opacity: .7; font-weight: 400; }
