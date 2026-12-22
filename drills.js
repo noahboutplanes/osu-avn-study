@@ -14,7 +14,7 @@
   const UNITS = /(kias|knots|knot|kts|kt|fpm|feet|ft|statutemiles|statutemile|sm|nm|miles|mile|mi|calendarmonths|months|month|mo|days|day|hours|hour|hrs|hr|minutes|minute|min|seconds|sec|gallons|gal|quarts|qt|lb|lbs|degrees|deg|inches|in|percent|rpm|g|°c|°f|°)$/;
   function clean(s) {
     let x = String(s).toLowerCase().replace(/[−–—]/g, "-").replace(/[,\s'"’]/g, "").replace(/[()]/g, "");
-    for (let i = 0; i < 3; i++) x = x.replace(UNITS, "");
+    for (let i = 0; i < 3; i++) x = x.replace(UNITS, "") || x; // a unit typed on its own ("RPM") is the answer, not a unit
     return x;
   }
   const isNum = x => /^[-+]?\d+(\.\d+)?$/.test(x);
@@ -105,10 +105,10 @@
   function arcPath(a1, a2, r) { const [x1, y1] = P(a1, r), [x2, y2] = P(a2, r); return `M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 ${a2 - a1 > 180 ? 1 : 0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`; }
   function asiSVG(dr, numbers) {
     const lo = dr.lo || 30, hi = dr.hi || 200, A = v => ANG(v, lo, hi);
-    const col = { white: "#f3f4f5", green: "#3fae49", yellow: "#f2c218", red: "#e5312f" };
+    const col = { white: "#f3f4f5", green: "#3fae49", yellow: "#f2c218", red: "#e5312f", blue: "#4aa3ff" };
     let s = `<svg viewBox="-30 -30 420 420" aria-hidden="true" class="asi-svg"><circle cx="180" cy="180" r="134" fill="#111314" stroke="#5d6366" stroke-width="3"/>`;
     (dr.arcs || []).forEach(([a, b, c]) => {
-      if (c === "red") { const [x1, y1] = P(A(a), 96), [x2, y2] = P(A(a), 126); s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col.red}" stroke-width="6"/>`; return; }
+      if (c === "red" || c === "blue") { const [x1, y1] = P(A(a), 96), [x2, y2] = P(A(a), 126); s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col[c]}" stroke-width="6"/>`; return; }
       const r = c === "white" ? 104 : 118, w = c === "white" ? 9 : 13;
       s += `<path d="${arcPath(A(a), A(b), r)}" fill="none" stroke="${col[c] || c}" stroke-width="${w}"/>`;
     });

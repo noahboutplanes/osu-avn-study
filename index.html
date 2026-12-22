@@ -121,7 +121,7 @@
 
 <script>window.CV="?v="+Math.floor(Date.now()/6e4);["data/site.js","data/courses.js","data/practice-area.js"].forEach(f=>document.write('<script src="'+f+CV+'"><\/script>'))</script>
 <script src="report.js"></script>
-<script src="drills.js?v=20261215"></script>
+<script src="drills.js?v=20261223"></script>
 <script>(window.COURSE_LIST||[]).forEach(c=>{if(c.content)document.write('<script src="courses/'+c.id+'.js'+CV+'"><\/script>')})</script>
 <script>
 {
@@ -129,13 +129,14 @@
 const COURSES=window.COURSE_LIST||[];
 const SRC=window.OSU||{};
 const MAN=(SRC["2501"]&&SRC["2501"].man)||[]; // shared C172S maneuvers, borrowed by other courses with useMan
+const DRL=(SRC["2501"]&&SRC["2501"].drills)||[]; // shared drills, borrowed by other courses with useDrills: {"drill id":["this course's deck",...]}
 const DATA={};
 for(const id in SRC){const x=SRC[id];
  const pre=id==="2501"?"c":id+"-c";const cards=x.cards.map((c,i)=>c&&{id:pre+i,d:c[0],q:c[1],a:c[2],r:c[3]}).filter(Boolean);
  const decks=[...new Set(cards.map(c=>c.d))];
  const man=[...MAN.filter(m=>(x.useMan||[]).includes(m.n)).map(m=>x.manPatch&&x.manPatch[m.n]?{...m,...x.manPatch[m.n]}:m),...(x.man||[])];
  const targets=x.targets.map(t=>({...t,d:t.d==="ALL"?decks:t.d}));
- const drills=(x.drills||[]).map((r,i)=>({...r,id:r.id||pre.replace(/c$/,"d")+i,dd:[].concat(r.d)}));
+ const drills=[...(x.drills||[]),...DRL.filter(r=>(x.useDrills||{})[r.id]).map(r=>({...r,d:x.useDrills[r.id]}))].map((r,i)=>({...r,id:r.id||pre.replace(/c$/,"d")+i,dd:[].concat(r.d)}));
  DATA[id]={...x,cards,man,targets,drills}}
 for(const id in DATA)DATA[id].targets.forEach(t=>{t.c=id;t.gid=id==="2501"?t.id:id+"-"+t.id});
 COURSES.forEach(c=>c.ready=!!DATA[c.id]);
