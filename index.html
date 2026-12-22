@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Silkscreen:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=20261215d">
+<link rel="stylesheet" href="app.css?v=20261222">
 </head>
 <body>
 <header class="top"><div class="bar">
@@ -41,7 +41,6 @@
 <nav class="crumb" aria-label="Breadcrumb"><a href="#home">Courses</a> <span aria-hidden="true">/</span> <a href="#course-2501" id="tcrs">2501</a> <span aria-hidden="true">/</span> <span id="tname"></span></nav>
 <h1 id="ttitle"></h1>
 <p class="ref" id="tsub"></p>
-<div class="tswitch" id="tswitch" role="group" aria-label="Which version of this check"></div>
 <div class="tabs cells" role="group" aria-label="Study mode" id="stabs"><button type="button" data-t="drills">Drills</button><button type="button" data-t="cards">Flashcards</button><button type="button" data-t="quiz">Quiz</button><button type="button" data-t="maneuvers">Maneuvers</button><button type="button" data-t="checks">What’s tested</button></div>
 
 <div class="pane" id="p-cards">
@@ -148,7 +147,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const KEY="a2501.srs.v1";
 let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const getLast=()=>{try{return localStorage.getItem("osu.last")}catch(e){return null}};
+// Targets that were folded into another one: old links and "Pick up where you left off" still work.
+const MOVED={sc1:"fl22"};
+const getLast=()=>{try{const v=localStorage.getItem("osu.last");return MOVED[v]||v}catch(e){return null}};
 const setLast=v=>{try{localStorage.setItem("osu.last",v)}catch(e){}};
 const DAY=864e5,GAP=[0,1,3,7,14,30];
 const now=()=>Date.now();
@@ -172,27 +173,20 @@ function drawCourse(id){const c=COURSES.find(x=>x.id===id)||COURSES[2];
  $("#cname").textContent=c.id+" "+c.n;$("#ctitle").textContent=c.id+" "+c.n;
  if(!c.ready){$("#csub").textContent="";$("#targets").innerHTML=`<div class="card empty"><h2>In progress</h2><p>This course is being built. 2101 through 4301 and the practice area guide are ready now.</p><div class="row"><a class="btn pri" href="#home">All courses</a><a class="btn" href="#practice-area">Practice area</a></div></div>`;return}
  K=DATA[c.id];$("#csub").textContent=c.t+". "+K.sub+" Pick the event you're preparing for.";
- // Targets with "of" show as an option inside their parent row. The whole-course target
- // only gets its own row when no check already covers every card and maneuver.
+ // The whole-course target only gets its own row when no check already covers every card and maneuver.
  const same=(a,b)=>tCards(a).length===tCards(b).length&&tMan(a).length===tMan(b).length;
- const all=K.targets.find(t=>t.id==="all"),cover=all&&K.targets.findLast(t=>t!==all&&!t.of&&same(t,all));
- const subs=t=>K.targets.filter(o=>o.of===t.id);
+ const all=K.targets.find(t=>t.id==="all"),cover=all&&K.targets.findLast(t=>t!==all&&same(t,all));
  const nMan=t=>tMan(t).length?`<strong>${tMan(t).length}</strong><span class="unit"> maneuvers</span>`:"ground only";
- const row=t=>{const o=subs(t),sub=esc(t.k.replace(" · ",", "))+(t===cover?", covers all of "+c.id:"");
-  const opts=o.map(x=>`<a class="subopt" href="#study-${x.gid}"><b>${esc(x.on||x.n)}</b> ${tCards(x).filter(due).length} due${tMan(x).length?`, ${tMan(x).length} ${x.mu||"maneuvers"}`:""}</a>`).join("");
-  return `<div class="brow${o.length?" has-opt":""}"><span class="name"><a class="stretch" href="#study-${t.gid}"><b>${esc(t.n)}</b><span class="sub">${sub}</span></a>${opts?`<span class="subopts">${opts}</span>`:""}</span><span class="meta when">${t.ev>=0?esc(K.events[t.ev][1]):""}</span><span class="fig">${tCards(t).filter(due).length}<span class="unit"> cards due</span></span><span class="meta man">${nMan(t)}</span></div>`};
- const rows=K.targets.filter(t=>!t.of&&!(t===all&&cover));
+ const row=t=>{const sub=esc(t.k.replace(" · ",", "))+(t===cover?", covers all of "+c.id:"");
+  return `<div class="brow"><span class="name"><a class="stretch" href="#study-${t.gid}"><b>${esc(t.n)}</b><span class="sub">${sub}</span></a></span><span class="meta when">${t.ev>=0?esc(K.events[t.ev][1]):""}</span><span class="fig">${tCards(t).filter(due).length}<span class="unit"> cards due</span></span><span class="meta man">${nMan(t)}</span></div>`};
+ const rows=K.targets.filter(t=>!(t===all&&cover));
  $("#targets").innerHTML='<div class="board board--checks"><div class="bhead" aria-hidden="true"><span>Check</span><span>When</span><span>Cards due</span><span>Maneuvers</span></div>'+rows.map(row).join("")+"</div>"}
 
 // study
-function openStudy(id){T=ALLT.find(t=>t.gid===id)||TARGETS[0];K=DATA[T.c];setLast(T.gid);deck="All";
+function openStudy(id){id=MOVED[id]||id;T=ALLT.find(t=>t.gid===id)||TARGETS[0];K=DATA[T.c];setLast(T.gid);deck="All";
  const C=COURSES.find(x=>x.id===T.c);$("#tcrs").textContent=C.id+" "+C.n;$("#tcrs").href="#course-"+C.id;$("#mnote").textContent=K.mnote;$("#knote").textContent=K.knote;
  $("#tname").textContent=T.n;$("#ttitle").textContent=T.c+" "+T.n;
  const ev=T.ev>=0?K.events[T.ev]:null;$("#tsub").textContent=T.x||(ev?ev[2]+". Standard: "+ev[3]+".":"Every card, question and maneuver in the course.");
- // A check with an option target (e.g. oral prep) gets a switch so the two pages are clearly different.
- const par=T.of?K.targets.find(t=>t.id===T.of):T,fam=par?[par,...K.targets.filter(t=>t.of===par.id)]:[T];
- $("#tswitch").innerHTML=fam.length>1?fam.map(t=>`<a class="chip${t===T?" on":""}" href="#study-${t.gid}"${t===T?' aria-current="page"':""}>${esc(t===par?"Full check":t.on||t.n)} <span class="n">${tCards(t).length} cards</span></a>`).join(""):"";
- const mb=document.querySelector('#stabs [data-t="maneuvers"]');mb.textContent=T.mu?T.mu[0].toUpperCase()+T.mu.slice(1):"Maneuvers";
  document.querySelector('#stabs [data-t="maneuvers"]').style.display=tMan(T).length?"":"none";
  document.querySelector('#stabs [data-t="drills"]').style.display=tDrills(T).length?"":"none";
  if(tab==="maneuvers"&&!tMan(T).length)tab="cards";if(tab==="drills"&&!tDrills(T).length)tab="cards";
