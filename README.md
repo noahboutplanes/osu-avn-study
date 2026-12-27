@@ -10,6 +10,7 @@ A study site for OSU Flight Education courses. It's plain HTML and CSS plus an `
 - **Maneuvers**: chair-fly each procedure one step at a time, with its speeds and the ACS tolerances for that course (Private, Instrument or Commercial).
 - **What's tested**: what each progress check, block test and stage check evaluates.
 - **Practice area guide** (all courses): sectional, satellite and KOSU departure/arrival maps from OSU's materials, landmark cards with Google Earth 3D links, rules and frequencies, and a decision drill.
+- **172S checklists** (its own tab, all 172 courses): recall each normal and emergency checklist line by line. OSU's boxed memory items and the POH's bold ones are marked. Three clean runs in a row marks one as memorized, and "Give me an emergency" picks one at random.
 
 Progress is saved in your browser's localStorage, so it doesn't follow you to other devices.
 
@@ -38,6 +39,7 @@ Where the content lives (plain JSON after the first line ending in `=`, so you c
 - `courses/<id>.js`: one file per course (`events`, `targets`, `cards`, `quiz`, `man`). 2501's maneuvers are shared: other courses borrow them by name with `useMan`, and `manPatch` changes fields such as Commercial ACS tolerances.
 - `data/practice-area.js`: maps, landmarks, waypoints, airports, frequencies, rules and the decision drill.
 - `data/rare-air.js`: Rare Air packs, prompts and answers.
+- `data/checklists.js`: the 172S checklists (the editor doesn't have forms for these yet, so edit them on GitHub). The line format is explained at the top of the file.
 
 Drills live in the course file's `drills` list (the editor doesn't have forms for them yet, so edit them on GitHub). Each has an `id` (keeps the best score), `t` (type), `n` (title), `p` (instructions), `g` (group in the list), `d` (decks: the drill shows for any target that includes one of them) and `r` (source). Types: `grid` (fill-in table: `cols`, `rows` of `[label, hint, answer...]`, answers as `"a|b"`, a leading `=` shows the cell as given), `match` (`pairs` of `[chip, description]`, optional `extra` decoys), `sort` (`bins`, `items` of `[label, bin index]`), `order` (`items` in the right order), `asi` (airspeed indicator: `arcs`, `marks` of `{v, at, l}`, `mode: "type"` to type the speeds) and `cloud` (cloud-clearance diagram: `slots` of `[above|below|side|vis, answer]`). A course can also borrow 2501's drills with `useDrills`: `{"drill id": ["this course's decks"]}`, so one fix updates them everywhere and the best score is shared. Arcs on an `asi` drill can be `red` or `blue` for a single line. Typed answers ignore units and capitals; numbers must match exactly, words just need the key word.
 
